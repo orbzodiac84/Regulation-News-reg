@@ -12,7 +12,6 @@ from unittest.mock import MagicMock
 import pytest
 import requests as real_requests
 
-from src.collectors import rss_parser
 from src.collectors.rss_parser import (
     KST,
     RSS_FETCH_MAX_ATTEMPTS,

@@ -1,6 +1,5 @@
 import os
 import sys
-import logging
 from src.config.settings import load_env
 from src.utils.logger import setup_logger
 from src.pipeline import Pipeline

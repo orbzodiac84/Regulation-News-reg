@@ -4,10 +4,8 @@ import React from 'react'
 import AgencyIcon from './AgencyIcon'
 import {
     agencyOrder,
-    regAgencyOrder,
     sanctionAgencyOrder,
     agencyNames,
-    regAgencyNames,
     sanctionAgencyNames,
     DashboardCategory,
 } from './constants'
@@ -88,6 +86,7 @@ export default function Sidebar(props: SidebarProps): React.ReactElement {
                 <div className="p-6 h-full flex flex-col">
                     {/* Brand Logo */}
                     <div className="mb-10 flex items-center gap-1">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- 56px 정적 로고: 이미지 최적화 이득 없음 */}
                         <img src="/icons/regbrief-09-512.png" alt="RegBrief" className="w-14 h-14 rounded-xl object-contain" />
                         <h2 className="text-3xl font-bold tracking-wide leading-none pb-1">
                             <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">Reg</span>

@@ -8,7 +8,6 @@ one test file fully self-contained.
 from types import SimpleNamespace
 from typing import Dict, List, Optional, Set
 
-import pytest
 
 from src.pipeline import Pipeline
 
@@ -136,7 +135,7 @@ class _Chain:
             if self._range and self._range[0] > 0:
                 return SimpleNamespace(data=[])
             return SimpleNamespace(
-                data=[{"link": l} for l in self._db.existing_links]
+                data=[{"link": l} for l in self._db.existing_links]  # noqa: E741
             )
 
         # ``_load_sanction_keys`` — per-agency paginated query.
@@ -147,7 +146,7 @@ class _Chain:
             return SimpleNamespace(
                 data=[
                     {"link": l}
-                    for l in self._db.sanction_links_by_agency.get(agency, [])
+                    for l in self._db.sanction_links_by_agency.get(agency, [])  # noqa: E741
                 ]
             )
 

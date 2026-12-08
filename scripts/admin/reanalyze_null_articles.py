@@ -17,9 +17,9 @@ sys.path.append(project_root)
 load_dotenv(os.path.join(project_root, 'web', '.env.local'))
 load_dotenv(os.path.join(project_root, '.env'))
 
-from supabase import create_client
-from src.services.analyzer import HybridAnalyzer
-from src.utils.logger import setup_logger
+from supabase import create_client  # noqa: E402
+from src.services.analyzer import HybridAnalyzer  # noqa: E402
+from src.utils.logger import setup_logger  # noqa: E402
 
 logger = setup_logger("ReanalyzeNull")
 
@@ -89,7 +89,7 @@ def reanalyze_null_articles(agency_filter=None, dry_run=False):
                 logger.info(f"  -> Success (Score: {analysis.get('importance_score')}, Status: {analysis.get('analysis_status')})")
                 success_count += 1
             else:
-                logger.warning(f"  -> Analyzer returned None")
+                logger.warning("  -> Analyzer returned None")
                 
             # Rate limiting
             time.sleep(1)

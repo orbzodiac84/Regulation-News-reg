@@ -1,6 +1,8 @@
 import logging
 import os
 from logging.handlers import RotatingFileHandler
+from typing import Optional
+
 from src.services.notifier import TelegramNotifier
 from src.config import settings
 
@@ -10,6 +12,7 @@ class TelegramLoggingHandler(logging.Handler):
     """
     def __init__(self, level=logging.ERROR):
         super().__init__(level)
+        self.notifier: Optional[TelegramNotifier]
         try:
             self.notifier = TelegramNotifier()
         except Exception:

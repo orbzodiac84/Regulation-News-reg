@@ -1,6 +1,5 @@
 
 import os
-import sys
 import logging
 from datetime import datetime, timedelta
 import pytz
@@ -47,7 +46,7 @@ def check_system_health():
     # We check if any new row was inserted in the last 6 hours
     # Timestamptz in Supabase is UTC usually
     now_utc = datetime.now(pytz.utc)
-    threshold_time = now_utc - timedelta(hours=6)
+    threshold_time = now_utc - timedelta(hours=6)  # noqa: F841
     
     try:
         # Check latest 'created_at' in articles
@@ -62,19 +61,19 @@ def check_system_health():
             return
 
         latest_article = res.data[0]
-        latest_created_at = datetime.fromisoformat(latest_article['created_at'].replace('Z', '+00:00'))
+        latest_created_at = datetime.fromisoformat(latest_article['created_at'].replace('Z', '+00:00'))  # type: ignore[call-overload, index, union-attr]
         
         time_diff = now_utc - latest_created_at
         hours_diff = time_diff.total_seconds() / 3600
         
-        logger.info(f"Latest article: {latest_article['title']} ({hours_diff:.1f} hours ago)")
+        logger.info(f"Latest article: {latest_article['title']} ({hours_diff:.1f} hours ago)")  # type: ignore[call-overload, index]
         
         # Dead Man's Switch Logic
         # Only alert if > 6 hours AND it's a weekday business hour (approx)
         # Simply: Alert if > 6 hours old.
         if hours_diff > 6:
             msg = f"⚠️ **Alert**: No new articles collected for {hours_diff:.1f} hours.\n" \
-                  f"Last: {latest_article['title']} ({latest_article['agency']})"
+                  f"Last: {latest_article['title']} ({latest_article['agency']})"  # type: ignore[call-overload, index]
             logger.warning(msg)
             send_telegram_alert(msg)
         else:
@@ -88,10 +87,12 @@ def check_system_health():
             if current_hour in [9, 18]:
                 # Get stats for today
                 today_start = datetime.now(kst).replace(hour=0, minute=0, second=0).astimezone(pytz.utc)
-                count_res = supabase.table("articles") \
-                    .select("id", count="exact") \
-                    .gte("created_at", today_start.isoformat()) \
+                count_res = (
+                    supabase.table("articles")
+                    .select("id", count="exact")  # type: ignore[arg-type]
+                    .gte("created_at", today_start.isoformat())
                     .execute()
+                )
                 
                 count = count_res.count if count_res.count is not None else 0
                 

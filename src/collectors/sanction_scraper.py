@@ -9,7 +9,6 @@ from urllib.parse import urljoin, urlparse, parse_qs
 
 from bs4 import BeautifulSoup
 
-from src.config import settings
 from src.config.agency_codes import PublishedAtSource
 from src.config.agency_loader import get_ssl_verify, is_sanction_agency
 from src.collectors import http
@@ -141,7 +140,7 @@ def fetch_sanction_items(agency_config: Dict) -> List[Dict]:
 
                     if link_elem:
                         href = link_elem.get('href', '')
-                        if not href.startswith('http'):
+                        if not href.startswith('http'):  # type: ignore[union-attr]
                             link = urljoin(base_domain, href)
                         else:
                             link = href
@@ -204,9 +203,9 @@ def extract_pdf_from_detail(detail_url: str, base_domain: str) -> Optional[str]:
         pdf_link = soup.select_one('a[href*="hpdownload"]')
         if pdf_link:
             href = pdf_link.get('href', '')
-            if not href.startswith('http'):
-                return urljoin(base_domain, href)
-            return href
+            if not href.startswith('http'):  # type: ignore[union-attr]
+                return urljoin(base_domain, href)  # type: ignore[return-value, type-var]
+            return href  # type: ignore[return-value]
 
         return None
 

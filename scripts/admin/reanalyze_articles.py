@@ -1,9 +1,7 @@
 import sys
 import os
-import json
 import logging
 import asyncio
-from typing import List
 
 # Setup path
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
@@ -11,7 +9,6 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
 from src.db.client import supabase
 from src.services.analyzer import HybridAnalyzer
 from src.utils.preserve import preserve_selected_keys
-from src.config.settings import get_model_analyzer_id, get_model_analyzer_fallback
 from dotenv import load_dotenv
 
 # Load env vars
@@ -46,7 +43,7 @@ async def reanalyze_all():
     logger.info(f"Found {len(articles)} articles. Starting re-analysis...")
 
     updated_count = 0
-    skipped_count = 0
+    skipped_count = 0  # noqa: F841
     error_count = 0
 
     for idx, article in enumerate(articles):

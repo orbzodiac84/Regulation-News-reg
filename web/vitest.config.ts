@@ -5,7 +5,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: false,
-    include: ['__tests__/**/*.test.{ts,tsx}'],
+    include: ['**/*.{test,spec}.{ts,tsx}'],
+    exclude: ['node_modules/**', '.next/**'],
     setupFiles: ['./vitest.setup.ts'],
   },
   resolve: {

@@ -109,7 +109,7 @@ def fetch_list_items(
         return []
     if agency_config.get('link_template') and not agency_config.get('link_id_pattern'):
         logger.error(f"[{code}] link_template requires link_id_pattern.")
-        source_health.record(code, SourceProblem.EMPTY, "config: link_template without link_id_pattern")
+        source_health.record(code, SourceProblem.EMPTY, "config: link_template without link_id_pattern")  # type: ignore[arg-type]
         return []
 
     now_kst = datetime.now(KST)
@@ -143,7 +143,7 @@ def fetch_list_items(
             if not rows:
                 if page == 1:
                     logger.warning(f"[{code}] No items found on Page 1 (Selector: {list_selector})")
-                    source_health.record(code, SourceProblem.EMPTY, f"list selector matched nothing: {list_selector}")
+                    source_health.record(code, SourceProblem.EMPTY, f"list selector matched nothing: {list_selector}")  # type: ignore[arg-type]
                 else:
                     logger.info(f"  [{code}] Page {page} empty. Stopping.")
                 break
@@ -160,7 +160,7 @@ def fetch_list_items(
                         continue
 
                     title = title_elem.get_text(strip=True)
-                    link = resolve_link(title_elem.get('href'), base_url, agency_config, page)
+                    link = resolve_link(title_elem.get('href'), base_url, agency_config, page)  # type: ignore[arg-type]
                     if not link:
                         continue
                     linked_rows += 1
@@ -195,7 +195,7 @@ def fetch_list_items(
                 # Rows matched but no title/link could be read: markup or link
                 # scheme changed. Same silent-death risk as an empty page.
                 logger.warning(f"[{code}] {len(rows)} rows on Page 1 but no usable title/link.")
-                source_health.record(code, SourceProblem.EMPTY, f"{len(rows)} rows on page 1, no usable title/link")
+                source_health.record(code, SourceProblem.EMPTY, f"{len(rows)} rows on page 1, no usable title/link")  # type: ignore[arg-type]
                 break
 
             if page_items:
@@ -213,13 +213,13 @@ def fetch_list_items(
 
         except Exception as e:
             logger.error(f"[{code}] Error fetching page {page}: {e}")
-            source_health.record(code, SourceProblem.FETCH_ERROR, f"page {page}: {e}")
+            source_health.record(code, SourceProblem.FETCH_ERROR, f"page {page}: {e}")  # type: ignore[arg-type]
             break
 
     if page > max_pages and not reached_cutoff:
         logger.warning(f"[{code}] Page cap ({max_pages}) hit before reaching cutoff; older items may be missing.")
         source_health.record(
-            code, SourceProblem.WINDOW_OVERFLOW,
+            code, SourceProblem.WINDOW_OVERFLOW,  # type: ignore[arg-type]
             f"page cap {max_pages} hit before {cutoff_date.strftime('%Y-%m-%d')}",
         )
 

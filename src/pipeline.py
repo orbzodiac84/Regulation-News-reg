@@ -10,7 +10,7 @@ from src.collectors.sanction_scraper import extract_sanction_key
 from src.collectors.scraper import ContentScraper
 from src.collectors.date_parser import KST
 from src.collectors.source_health import SourceProblem
-from src.config.agency_codes import AgencyCode, ArticleCategory, PublishedAtSource
+from src.config.agency_codes import ArticleCategory, PublishedAtSource
 from src.config.agency_loader import get_sanction_codes, is_sanction_agency
 from src.db.client import get_supabase_client, select_all
 
@@ -171,7 +171,7 @@ class Pipeline:
         for agency_code in get_sanction_codes():
             try:
                 rows = select_all(
-                    lambda: self.supabase.table('articles').select('link').eq('agency', agency_code)
+                    lambda: self.supabase.table('articles').select('link').eq('agency', agency_code)  # noqa: B023 — select_all이 이번 반복 안에서 즉시 호출
                 )
             except Exception as e:
                 raise DedupStateUnavailable(
@@ -227,7 +227,7 @@ class Pipeline:
     def _collect_scraper(self, agency: Dict, last_crawled: Dict[str, datetime]) -> List[Dict]:
         agency_id = agency.get('code') or agency.get('id')
         logger.info(f"Starting HTML scraping for {agency_id}...")
-        last_date = last_crawled.get(agency_id)
+        last_date = last_crawled.get(agency_id)  # type: ignore[arg-type]
         try:
             scraped_items = self.scraper.fetch_list_items(agency, last_crawled_date=last_date)
             logger.info(f"  > Scraped {len(scraped_items)} new items from {agency_id}.")

@@ -56,7 +56,7 @@ def clean_duplicates(agency_id):
         deleted_count = 0
         for record_id in ids_to_delete:
             try:
-                result = supabase.table('articles').delete().eq('id', record_id).execute()
+                result = supabase.table('articles').delete().eq('id', record_id).execute()  # noqa: F841
                 deleted_count += 1
                 if deleted_count % 10 == 0:
                     print(f"  Deleted {deleted_count}/{len(ids_to_delete)}")

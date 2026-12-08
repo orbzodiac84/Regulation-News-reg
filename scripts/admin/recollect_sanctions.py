@@ -21,6 +21,6 @@ for code in sanction_codes:
         
         for item in items:
             pipeline._process_single_item(item)
-        print(f'  Saved to DB')
+        print('  Saved to DB')
 
 print('Done!')

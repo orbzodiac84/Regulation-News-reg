@@ -8,7 +8,6 @@ Boundaries:
 - No environment variable is read; the API key is a constant string.
 """
 
-import pytest
 
 from src.services.analyzer.gemini_client import GeminiClient
 
@@ -40,7 +39,7 @@ class FakeTypes:
     def __init__(self):
         self.config_calls = []
 
-    def GenerateContentConfig(self, **kwargs):  # noqa: N802 - mirror SDK name
+    def GenerateContentConfig(self, **kwargs):
         self.config_calls.append(kwargs)
         return FakeConfig(**kwargs)
 
@@ -77,7 +76,7 @@ class FakeGenai:
         self._models = models
         self.client_calls = []
 
-    def Client(self, api_key):  # noqa: N802 - mirror SDK name
+    def Client(self, api_key):
         self.client_calls.append({"api_key": api_key})
         return FakeClient(self._models)
 

@@ -130,7 +130,7 @@ class HybridAnalyzer:
                 result["analysis_status"] = "ANALYZED"
 
                 # If safeguard boosted complexity, ensure risk_score matches
-                if result.get("risk_score", 0) < importance_score:
+                if result.get("risk_score", 0) < importance_score:  # type: ignore[operator]
                     result["risk_score"] = importance_score
                     if importance_score >= 5:
                         result["risk_level"] = "High"
