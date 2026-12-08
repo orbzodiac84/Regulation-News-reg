@@ -90,6 +90,9 @@ brainstorm → plan → execute 사이클로 돌린다.
   린트·타입체크: `ruff check .`, `mypy`, `cd web && npm run lint && npm run typecheck`(경고도 실패).
   기존 위반은 줄 단위 `# noqa`·`# type: ignore[code]`로만 동결한다(파일·모듈 단위 무시 금지).
   main 병합은 필수 체크 `ci-required`(+`Vercel`) 통과 필요.
+- **Python 의존성**: 직접 고치는 건 `requirements.in` / `requirements-dev.in`(범위). `requirements*.txt`는
+  고정 버전 lock이라 손대지 않고 각 파일 첫 줄의 `uv pip compile ...` 명령으로 다시 만든다.
+  CI와 운영 워크플로는 모두 lock(`requirements.txt`)을 설치한다.
 - **Admin**: `scripts/admin/` — 파괴적 작업은 사용자 confirm 후.
 - **운영 트리거**: collector는 외부 cron-job.org →
   `workflow_dispatch`(`news_collector_v2_active.yml`). watchdog만

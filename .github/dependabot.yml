@@ -5,3 +5,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+  # requirements.txt / requirements-dev.txt 고정 버전 갱신(원본은 *.in)
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: monthly
