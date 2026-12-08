@@ -254,3 +254,46 @@ def test_link_template_without_pattern_fails_loudly(monkeypatch):
     assert list_scraper.fetch_list_items(config) == []
     assert requested == []
     assert source_health.snapshot()["MOEF"][0].problem is SourceProblem.EMPTY
+
+
+# ---------------------------------------------------------------------------
+# FSS KRDS redesign: the `.bd-list` wrapper is gone from fss.or.kr list pages
+# ---------------------------------------------------------------------------
+
+
+def _fss_reg_info_list_html(rows):
+    # Mirrors the live https://www.fss.or.kr/fss/job/lrgRegItnInfo/list.do markup
+    # after the KRDS redesign: no `.bd-list`, a single `table.list-data`.
+    body = "".join(
+        "<tr>"
+        f"<td class='no'>{no}</td>"
+        f"<td class='title'><a href='/fss/job/lrgRegItnInfo/view.do?lrgClsfcNo={clsfc}&amp;menuNo=200488&amp;pageIndex=1'>{title}</a></td>"
+        f"<td>{date}</td>"
+        "<td class='fileTdList'></td>"
+        "<td>10</td>"
+        "</tr>"
+        for no, clsfc, title, date in rows
+    )
+    return (
+        "<div class='krds-table-wrap'><table class='tbl col list-data'>"
+        "<thead><tr><th>번호</th><th>제목</th><th>개정일</th><th>첨부파일</th><th>조회</th></tr></thead>"
+        f"<tbody>{body}</tbody></table></div>"
+    ).encode("utf-8")
+
+
+def test_fss_reg_info_list_matches_krds_markup(monkeypatch):
+    config = next(a for a in load_agencies() if a["code"] == "FSS_REG_INFO")
+    today = datetime.now(KST).strftime("%Y-%m-%d")
+    _serve(
+        monkeypatch,
+        {1: _fss_reg_info_list_html([
+            (653, "USR000000000000000228", "금융기관채권대손인정업무세칙", today),
+            (600, "USR000000000000000100", "오래된 세칙", "2020-01-01"),
+        ])},
+    )
+
+    items = list_scraper.fetch_list_items(config)
+
+    assert [item["title"] for item in items] == ["금융기관채권대손인정업무세칙"]
+    assert "lrgClsfcNo=USR000000000000000228" in items[0]["link"]
+    assert "FSS_REG_INFO" not in source_health.snapshot()
