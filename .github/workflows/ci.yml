@@ -20,16 +20,39 @@ jobs:
   gitleaks:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # .pre-commit-config.yaml의 rev와 맞춘다. 체크섬은 릴리스의 gitleaks_<ver>_checksums.txt
+      GITLEAKS_VERSION: "8.24.3"
+      GITLEAKS_SHA256: "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c"
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+      - name: gitleaks 설치(버전·체크섬 고정)
+        run: |
+          curl -sSfL -o /tmp/gitleaks.tgz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tgz" | sha256sum -c -
+          tar xzf /tmp/gitleaks.tgz -C /tmp gitleaks
+      # 이번 push/PR로 새로 들어오는 커밋만 스캔한다(과거 이력의 기존 발견은 별도 처리).
+      - name: 새 커밋 스캔
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
-          # .pre-commit-config.yaml의 rev와 맞춘다
-          GITLEAKS_VERSION: "8.24.3"
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            range="$PR_HEAD --not $PR_BASE"
+          elif [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            range="$BEFORE..$SHA"
+          else
+            # 새 브랜치 또는 force push: main에 없는 커밋 전부
+            range="$SHA --not origin/main"
+          fi
+          echo "scan range: $range"
+          /tmp/gitleaks git --redact --no-banner --log-opts="$range" .
 
   python-test:
     runs-on: ubuntu-latest
