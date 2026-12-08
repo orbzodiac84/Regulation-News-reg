@@ -1,5 +1,6 @@
 
 import os
+import sys
 import logging
 from datetime import datetime, timedelta
 import pytz
@@ -21,7 +22,7 @@ TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
 
 def send_telegram_alert(message: str):
     if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
-        logger.error("Telegram credentials not missing. Cannot send alert.")
+        logger.error("Telegram credentials missing. Cannot send alert.")
         return
     
     url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
@@ -35,10 +36,11 @@ def send_telegram_alert(message: str):
     except Exception as e:
         logger.error(f"Failed to send Telegram message: {e}")
 
-def check_system_health():
+def check_system_health() -> bool:
+    """정상이면 True. 실패·이상(자격 증명 없음, 오류, 빈 DB, 6시간 넘게 새 글 없음)이면 False."""
     if not SUPABASE_URL or not SUPABASE_KEY:
         logger.error("Supabase credentials missing.")
-        return
+        return False
 
     supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
     
@@ -58,7 +60,7 @@ def check_system_health():
             
         if not res.data:
             send_telegram_alert("🚨 **CRITICAL**: Database is empty!")
-            return
+            return False
 
         latest_article = res.data[0]
         latest_created_at = datetime.fromisoformat(latest_article['created_at'].replace('Z', '+00:00'))  # type: ignore[call-overload, index, union-attr]
@@ -76,6 +78,7 @@ def check_system_health():
                   f"Last: {latest_article['title']} ({latest_article['agency']})"  # type: ignore[call-overload, index]
             logger.warning(msg)
             send_telegram_alert(msg)
+            return False
         else:
             logger.info("✅ System is healthy. Data collected recently.")
             # Optional: Send "Healthy" report if run manually or at specific times (e.g. 9am, 6pm)
@@ -101,6 +104,11 @@ def check_system_health():
     except Exception as e:
         logger.error(f"Health check failed: {e}")
         send_telegram_alert(f"🚨 **WATCHDOG ERROR**: Health check script failed!\nError: {str(e)}")
+        return False
+
+    return True
+
 
 if __name__ == "__main__":
-    check_system_health()
+    # 실패를 run 결과(빨간색)로도 드러낸다
+    sys.exit(0 if check_system_health() else 1)
