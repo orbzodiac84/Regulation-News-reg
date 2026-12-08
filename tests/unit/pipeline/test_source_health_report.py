@@ -47,7 +47,7 @@ class _Query:
         if self._db.fail_reads and self._cols is not None:
             raise RuntimeError("{'message': 'JSON could not be generated', 'code': 400}")
         if self._cols == "link" and (self._range is None or self._range[0] == 0):
-            return SimpleNamespace(data=[{"link": l} for l in self._db.links])
+            return SimpleNamespace(data=[{"link": l} for l in self._db.links])  # noqa: E741
         return SimpleNamespace(data=[])
 
 

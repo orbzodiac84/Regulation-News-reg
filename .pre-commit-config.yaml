@@ -1,5 +1,10 @@
+# CI(.github/workflows/ci.yml)와 같은 버전을 쓴다. 설치: uv run --with pre-commit pre-commit install
 repos:
   - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.18.0
+    rev: v8.24.3
     hooks:
       - id: gitleaks
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff

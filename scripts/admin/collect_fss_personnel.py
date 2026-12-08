@@ -94,7 +94,7 @@ def insert_articles():
         
         try:
             supabase.table("articles").insert(article).execute()
-            print(f"✅ Inserted successfully!")
+            print("✅ Inserted successfully!")
             print(f"   Risk Level: {article['analysis_result']['risk_level']}")
         except Exception as e:
             print(f"❌ Error: {e}")

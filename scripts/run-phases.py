@@ -202,7 +202,7 @@ def verify_build(build_command: Optional[str], phase_num: int, phase_name: str) 
     )
 
     if result.returncode == 0:
-        print(f"  ✓ Build passed")
+        print("  ✓ Build passed")
         return True
     else:
         print(f"  ✗ Build failed after phase {phase_num} ({phase_name})")
@@ -395,7 +395,7 @@ def main():
 
     # --- Header ---
     print(f"\n{'='*60}")
-    print(f"  Phase Runner")
+    print("  Phase Runner")
     print(
         f"  Task: {task_name} | Phases: {total_phases} | Pending: {pending_count}")
     if gh_user:
@@ -442,7 +442,7 @@ def main():
                 break
 
     # --- Phase loop ---
-    baseline = git_run("rev-parse", "HEAD").stdout.strip()
+    baseline = git_run("rev-parse", "HEAD").stdout.strip()  # noqa: F841
 
     while True:
         index = load_index(index_file)

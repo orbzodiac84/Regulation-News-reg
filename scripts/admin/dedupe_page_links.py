@@ -22,9 +22,9 @@ from typing import Dict, List, Tuple
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-from src.collectors.pagination import normalize_page_param, page_param_name  # noqa: E402
-from src.config.agency_loader import is_sanction_agency, load_agencies  # noqa: E402
-from src.db.client import get_supabase_client, select_all  # noqa: E402
+from src.collectors.pagination import normalize_page_param, page_param_name
+from src.config.agency_loader import is_sanction_agency, load_agencies
+from src.db.client import get_supabase_client, select_all
 
 
 def list_agency_urls() -> Dict[str, str]:
@@ -56,7 +56,7 @@ def find_page_link_duplicates(rows: List[Dict], agency_urls: Dict[str, str]) -> 
     """Return ``(kept row, rows to delete)`` per article stored more than once."""
     groups: Dict[str, List[Dict]] = {}
     for row in rows:
-        base_url = agency_urls.get(row.get('agency'))
+        base_url = agency_urls.get(row.get('agency'))  # type: ignore[arg-type]
         if not base_url:
             continue
         canonical = normalize_page_param(row['link'], base_url, page_number(row['link'], base_url))

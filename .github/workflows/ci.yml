@@ -3,11 +3,23 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    # 모든 브랜치(태그 제외). tags-ignore만 두면 브랜치 push에서 실행되지 않는다
+    branches: ["**"]
+
+# PR은 새 커밋이 오면 이전 실행을 취소한다. main 등 브랜치 push는 취소하지 않는다
+# (연속 병합 시 앞 SHA의 결과가 cancelled로 남지 않도록).
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  pull-requests: read
 
 jobs:
   gitleaks:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
         with:
@@ -16,29 +28,107 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+          # .pre-commit-config.yaml의 rev와 맞춘다
+          GITLEAKS_VERSION: "8.24.3"
 
   python-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.10"
+          cache: pip
+          cache-dependency-path: requirements*.txt
       - run: pip install -r requirements.txt -r requirements-dev.txt
       - run: python -m pytest -q
 
+  python-lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      # 저장소 전체. 제외 대상은 pyproject.toml [tool.ruff] extend-exclude에만 둔다
+      - run: python -m ruff check .
+
+  python-typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: python -m mypy
+
   web-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: web
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: "20"
-          cache: "npm"
+          node-version-file: web/package.json
+          cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
       - run: npm test
       - run: npm run build
+
+  web-lint-typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: web/package.json
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+
+  # 브랜치 보호의 필수 체크는 이 job 하나(PR 실행의 `ci-required`)만 지정한다.
+  # job을 추가하면 needs에도 넣는다. push 실행은 이름이 `ci-push`라 PR 결과와 섞이지 않는다.
+  # if: always()가 없으면 앞 job 실패 시 이 job이 skipped가 되고, GitHub는 skipped 필수 체크를 통과로 본다.
+  ci-gate:
+    name: ${{ github.event_name == 'pull_request' && 'ci-required' || 'ci-push' }}
+    if: always()
+    needs:
+      - gitleaks
+      - python-test
+      - python-lint
+      - python-typecheck
+      - web-test
+      - web-lint-typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 모든 job 성공 확인
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for r in $RESULTS; do
+            if [ "$r" != "success" ]; then
+              echo "::error::필수 job 중 성공하지 않은 것이 있습니다 ($r)"
+              exit 1
+            fi
+          done

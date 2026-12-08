@@ -1,0 +1,7 @@
+version: 2
+updates:
+  # 워크플로의 액션 버전(Node 런타임 지원 종료 등) 갱신
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

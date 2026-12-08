@@ -2,7 +2,6 @@
 import os
 import sys
 import json
-import logging
 from dotenv import load_dotenv
 
 # Path setup
@@ -12,9 +11,9 @@ sys.path.append(project_root)
 # Load env
 load_dotenv(os.path.join(project_root, 'web', '.env.local'))
 
-from src.collectors.rss_parser import fetch_rss_feed
-from src.utils.logger import setup_logger
-from supabase import create_client
+from src.collectors.rss_parser import fetch_rss_feed  # noqa: E402
+from src.utils.logger import setup_logger  # noqa: E402
+from supabase import create_client  # noqa: E402
 
 logger = setup_logger("FixRSS")
 

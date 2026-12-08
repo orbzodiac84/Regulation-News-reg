@@ -45,13 +45,13 @@ from dateutil.parser import isoparse
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-from src.collectors import content_scraper, list_scraper, source_health  # noqa: E402
-from src.collectors.date_parser import KST  # noqa: E402
-from src.config.agency_codes import PublishedAtSource  # noqa: E402
-from src.config.agency_loader import load_agencies  # noqa: E402
-from src.db.client import get_supabase_client, select_all  # noqa: E402
-from src.pipeline import build_article_row  # noqa: E402
-from src.utils.logger import setup_logger  # noqa: E402
+from src.collectors import content_scraper, list_scraper, source_health
+from src.collectors.date_parser import KST
+from src.config.agency_codes import PublishedAtSource
+from src.config.agency_loader import load_agencies
+from src.db.client import get_supabase_client, select_all
+from src.pipeline import build_article_row
+from src.utils.logger import setup_logger
 
 logger = setup_logger("Backfill")
 
@@ -101,7 +101,7 @@ def plan_actions(listed: List[Dict], existing: List[Dict]) -> Dict[str, List[Tup
     by_link = {row['link']: row for row in existing}
     by_title: Dict[str, List[Dict]] = {}
     for row in existing:
-        by_title.setdefault(normalize_title(row.get('title')), []).append(row)
+        by_title.setdefault(normalize_title(row.get('title')), []).append(row)  # type: ignore[arg-type]
 
     plan: Dict[str, List[Tuple[Dict, Optional[Dict]]]] = {'INSERT': [], 'REDATE': [], 'SKIP': []}
     for item in listed:
@@ -109,7 +109,7 @@ def plan_actions(listed: List[Dict], existing: List[Dict]) -> Dict[str, List[Tup
             continue  # dated today: the regular collector owns it
 
         item_day = kst_date(item['published_at'])
-        row = by_link.get(item['link'])
+        row = by_link.get(item['link'])  # type: ignore[assignment]
         if row:
             stored_day = kst_date(row['published_at'])
             if (

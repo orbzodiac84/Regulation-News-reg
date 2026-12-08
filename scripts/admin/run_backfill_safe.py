@@ -1,20 +1,18 @@
 import sys
 import os
-import logging
 import re
 import time
 import random
 from datetime import datetime, timedelta
-from dotenv import load_dotenv
 
 # Add project root to path
 project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.append(project_root)
 
-from src.pipeline import Pipeline
-from src.collectors.scraper import ContentScraper
-from src.utils.logger import setup_logger
-from config import settings
+from src.pipeline import Pipeline  # noqa: E402
+from src.collectors.scraper import ContentScraper  # noqa: E402
+from src.utils.logger import setup_logger  # noqa: E402
+from config import settings  # noqa: E402
 
 # Setup Logger
 logger = setup_logger("Backfill")
@@ -147,9 +145,9 @@ class BackfillScraper(ContentScraper):
 
         return all_items
 
-import requests
-from bs4 import BeautifulSoup
-import feedparser
+import requests  # noqa: E402
+from bs4 import BeautifulSoup  # noqa: E402
+import feedparser  # noqa: E402
 
 class BackfillPipeline(Pipeline):
     def __init__(self, target_days=60):
@@ -200,7 +198,7 @@ class BackfillPipeline(Pipeline):
                     logger.info(f"  > Fetching details for {len(collected)} items...")
                     for i, item in enumerate(collected):
                        try:
-                           if i % 10 == 0: print(f"    ... {i}/{len(collected)}")
+                           if i % 10 == 0: print(f"    ... {i}/{len(collected)}")  # noqa: E701
                            content = self.scraper.fetch_content(item['link'], config)
                            item['content'] = content if content else ""
                            details.append(item)
@@ -253,7 +251,7 @@ class BackfillPipeline(Pipeline):
              
              # Re-read from DB to get IDs if needed or just use Analyzer
              for i, article in enumerate(all_articles):
-                if i % 10 == 0: logger.info(f"Analyzing {i}/{len(all_articles)}...")
+                if i % 10 == 0: logger.info(f"Analyzing {i}/{len(all_articles)}...")  # noqa: E701
                 
                 # Check duplication/existing analysis
                 # Ideally we check if analyzed already? 

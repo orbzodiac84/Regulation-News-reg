@@ -102,19 +102,19 @@ def fetch_rss_feed(agency: Dict) -> List[Dict]:
                 time.sleep(sleep_s)
                 continue
             logger.warning(f"  > Error processing URL {target_url} after {attempt} attempts: {e}")
-            source_health.record(agency_id, SourceProblem.FETCH_ERROR, f"{type(e).__name__} after {attempt} attempts")
+            source_health.record(agency_id, SourceProblem.FETCH_ERROR, f"{type(e).__name__} after {attempt} attempts")  # type: ignore[arg-type]
             return []
         except Exception as e:
             # HTTP errors / parser errors / other — do NOT retry. If the server
             # actually answered with 4xx/5xx that is its final word and hammering
             # the endpoint risks getting blocklisted.
             logger.error(f"  > Error processing URL {target_url}: {e}")
-            source_health.record(agency_id, SourceProblem.FETCH_ERROR, str(e))
+            source_health.record(agency_id, SourceProblem.FETCH_ERROR, str(e))  # type: ignore[arg-type]
             return []
 
     if response is None:
         logger.error(f"  > Error processing URL {target_url}: {last_err}")
-        source_health.record(agency_id, SourceProblem.FETCH_ERROR, str(last_err))
+        source_health.record(agency_id, SourceProblem.FETCH_ERROR, str(last_err))  # type: ignore[arg-type]
         return []
 
     # Parse XML content
@@ -126,8 +126,8 @@ def fetch_rss_feed(agency: Dict) -> List[Dict]:
     parsed_items = []
     real_dates: List[datetime] = []
     if not feed.entries:
-        logger.warning(f"  > No entries found in feed.")
-        source_health.record(agency_id, SourceProblem.EMPTY, "feed has no entries")
+        logger.warning("  > No entries found in feed.")
+        source_health.record(agency_id, SourceProblem.EMPTY, "feed has no entries")  # type: ignore[arg-type]
 
     now_kst = datetime.now(KST)
 
@@ -182,7 +182,7 @@ def fetch_rss_feed(agency: Dict) -> List[Dict]:
                 f"source URL may be dead: {target_url}"
             )
             source_health.record(
-                agency_id, SourceProblem.STALE,
+                agency_id, SourceProblem.STALE,  # type: ignore[arg-type]
                 f"latest entry {latest.date().isoformat()} ({age_days}d old)",
             )
 
