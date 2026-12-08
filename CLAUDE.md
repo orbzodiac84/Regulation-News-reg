@@ -87,6 +87,7 @@ brainstorm → plan → execute 사이클로 돌린다.
   SSL 옵트아웃은 코드 수정 없이 JSON으로만 (`agency_loader`가 파생).
 - **테스트**: `pytest tests/`, `cd web && npm test`. CI는
   `.github/workflows/ci.yml`. 새 코드는 단위 테스트 동반 필수.
+  린트·타입체크: `ruff check src tests scripts`, `mypy`, `cd web && npm run lint && npm run typecheck`.
 - **Admin**: `scripts/admin/` — 파괴적 작업은 사용자 confirm 후.
 - **운영 트리거**: collector는 외부 cron-job.org →
   `workflow_dispatch`(`news_collector_v2_active.yml`). watchdog만

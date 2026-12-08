@@ -1,13 +1,13 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest'
 
 type SupabaseSingleResult = { data: unknown; error: unknown }
 type SupabaseUpdateResult = { error: unknown }
 type QueryChain = {
-  from: ReturnType<typeof vi.fn>
-  select: ReturnType<typeof vi.fn>
-  eq: ReturnType<typeof vi.fn>
-  single: ReturnType<typeof vi.fn>
-  update: ReturnType<typeof vi.fn>
+  from: Mock
+  select: Mock
+  eq: Mock
+  single: Mock
+  update: Mock
   then: (resolve: (value: SupabaseUpdateResult) => unknown) => unknown
 }
 

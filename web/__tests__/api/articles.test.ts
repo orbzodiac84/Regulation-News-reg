@@ -1,11 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest'
 import { pressAgencies, regulationAgencies, sanctionAgencies } from '@/components/dashboard/constants'
 
 type QueryResult = { data: unknown[] | null; error: unknown; reject?: Error }
 type QueryChain = {
   fromTable: string
-  select: ReturnType<typeof vi.fn>; in: ReturnType<typeof vi.fn>; or: ReturnType<typeof vi.fn>
-  eq: ReturnType<typeof vi.fn>; order: ReturnType<typeof vi.fn>; limit: ReturnType<typeof vi.fn>
+  select: Mock; in: Mock; or: Mock
+  eq: Mock; order: Mock; limit: Mock
 }
 
 let queryResults: QueryResult[] = []
